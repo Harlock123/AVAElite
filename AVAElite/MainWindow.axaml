@@ -3,6 +3,7 @@
         xmlns:views="clr-namespace:AVAElite.Views"
         x:Class="AVAElite.MainWindow"
         Title="AVA Elite"
+        Icon="/Assets/AppIcon.ico"
         Width="960" Height="700"
         MinWidth="640" MinHeight="480"
         Background="Black"

@@ -12,15 +12,16 @@ is no 3D library and no sound. The galaxy is generated from the original three-w
 ## Commands
 
 ```bash
-dotnet build AVAElite.sln
-dotnet run --project AVAElite          # play it; there are no command-line arguments
+dotnet build AVAElite.sln              # needs the .NET 10 SDK (the game targets net9.0, the tests net10.0)
+dotnet test AVAElite.sln               # tests/AVAElite.Tests: the desktop entry and the icon
+dotnet run --project AVAElite          # play it; --version, install-desktop and uninstall-desktop are its only arguments
 ```
 
-There are no tests yet.
+The tests cover only the packaging (desktop entry, icon, version), not the game.
 
 ## Layout
 
-All code is under `AVAElite/`.
+All game code is under `AVAElite/`; `tests/AVAElite.Tests` holds the packaging tests.
 
 - `MainWindow.axaml.cs`: the game loop. A 16 ms `DispatcherTimer` measures the real elapsed time (capped at 0.1 s),
   updates the `InputManager`, calls `Update(dt, input)` on the current screen and redraws.
@@ -43,6 +44,9 @@ All code is under `AVAElite/`.
   NPC AI (`UpdateAI`). The others are the title, hyperspace, market, equipment, status, galaxy map, short-range
   chart and system data screens.
 - `Images/` (at the root): the README's screenshot.
+- `AVAElite/Desktop/DesktopEntry.cs`: the Linux `install-desktop` entry. `AVAElite/Assets/`: the icon. `packaging/`:
+  the macOS Info.plist and the release notes' install section. `tools/check_single_file.py`: CI's check of the
+  published file.
 
 ## Rules that keep it working
 
@@ -61,15 +65,32 @@ All code is under `AVAElite/`.
 - **Pitch sign.** In `FlightScreen`, S rotates by a positive angle about X and W by a negative one. Keep keys and
   any new input on that convention.
 - **No saves.** Nothing is written to disk; a new game starts as Commander Jameson at Lave.
+- **The icon** is drawn in `AVAElite/Assets/AppIcon.svg` (and `AppIcon-small.svg`, simpler shapes for 16 to 24 px).
+  `Assets/make-icons.sh` renders them into `AppIcon.ico` (the .exe's `ApplicationIcon`, and the window's `Icon`),
+  `AppIcon.png` and `AppIcon.icns`; commit what it writes. A new window needs `Icon="/Assets/AppIcon.ico"`. On macOS
+  the build (`build.yml`, on a `macos-15` runner; the rest on Linux) puts the program in `AVAElite.app` with
+  `AppIcon.icns` and `packaging/macos/Info.plist`, then `codesign --force --sign -` seals the whole bundle ad hoc and
+  `codesign --verify --deep --strict` checks it; the arm64 build must start there (`--version`). There's no developer
+  ID or notarization, so users click **Open Anyway** in System Settings › Privacy & Security, with
+  `xattr -dr com.apple.quarantine AVAElite.app` as the fallback (README, `packaging/release-install.md`). On Linux,
+  `install-desktop` (`Desktop/DesktopEntry.cs`, run by `Program` before any window) writes
+  `~/.local/share/applications/avaelite.desktop` and the PNG; its `StartupWMClass` is the window's X11 class, the
+  assembly name `AVAElite`. The icon is original art: never the original game's logo, lettering or ships.
+- **One self-extracting file.** Publish with both `IncludeNativeLibrariesForSelfExtract` and
+  `IncludeAllContentForSelfExtract`. CI checks with `tools/check_single_file.py`.
+- **The version** is `<Version>` in `AVAElite/AVAElite.csproj`; `--version` (or `-v`) prints `AVAElite <version>` and
+  CI checks it, and the macOS build writes it into `Info.plist`.
 
 ## Making a change
 
-- Check changes by running the game; there are no automated tests.
+- Check changes by running the game; the tests don't cover the game.
 - Keep the README's controls table, features list and project structure in step with the code.
 
 ## CI and releases
 
-`.github/workflows/build.yml` builds every push and pull request with .NET 9. It then publishes self-contained
-single-file builds for win-x64/x86/arm64, linux-x64/arm64/arm and osx-x64/arm64, kept as workflow artifacts. Pushes
+`.github/workflows/build.yml` builds and tests every push and pull request with the .NET 10 SDK (10.0.401). It then
+publishes self-contained single-file builds for win-x64/x86/arm64, linux-x64/arm64/arm and osx-x64/arm64 (the macOS
+ones on a `macos-15` runner, as a sealed `.app`), checks each is one file and that it starts (`--version`), and keeps
+them as workflow artifacts for a day. A tagged release's notes start with `packaging/release-install.md`. Pushes
 to `main` replace the assets of the `latest` pre-release, and a `v*` tag makes a proper release. After a release
 it asks the portfolio site to rebuild, if the `SITE_REFRESH_TOKEN` secret is set.

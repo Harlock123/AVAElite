@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- AVAElite's icon: a green wireframe planet with a gold trade lane looping round it, and a small dart-shaped
+       wireframe trader (our own design) heading out along the lane, on a deep-space tile. The source of
+       AppIcon.ico, AppIcon.png and AppIcon.icns: run make-icons.sh after changing it. AppIcon-small.svg is the
+       same picture with fewer, heavier shapes, for 24 px and under. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1a14"/>
+      <stop offset="1" stop-color="#020806"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.42" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#1e6a48"/>
+      <stop offset="1" stop-color="#06180f"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#panel)"/>
+  <!-- stars -->
+  <g fill="#d8ffe8" fill-opacity="0.75">
+    <circle cx="44" cy="42" r="1.8"/><circle cx="210" cy="50" r="1.5"/><circle cx="34" cy="150" r="1.4"/>
+    <circle cx="200" cy="214" r="1.8"/><circle cx="128" cy="26" r="1.3"/><circle cx="224" cy="130" r="1.3"/>
+  </g>
+  <!-- the planet: a sphere of meridians and parallels -->
+  <circle cx="118" cy="134" r="70" fill="url(#glow)"/>
+  <g fill="none" stroke="#5cff9c" stroke-width="4">
+    <ellipse cx="118" cy="134" rx="24" ry="70"/>
+    <ellipse cx="118" cy="134" rx="50" ry="70"/>
+    <line x1="118" y1="64" x2="118" y2="204"/>
+    <line x1="48" y1="134" x2="188" y2="134"/>
+    <ellipse cx="118" cy="134" rx="70" ry="20"/>
+  </g>
+  <circle cx="118" cy="134" r="70" fill="none" stroke="#8dffbb" stroke-width="7"/>
+  <!-- the trade lane: a gold orbit, its far half behind the planet -->
+  <path d="M40 160 A92 30 -22 0 1 208 92" fill="none" stroke="#ffc23a" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12" />
+  <path d="M208 92 A92 30 -22 0 1 40 160" fill="none" stroke="#ffc23a" stroke-width="7" stroke-linecap="round"/>
+  <!-- the ship: an original dart in wireframe, with an engine glow -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M184 56 L226 40 L206 78 Z" fill="#06180f" stroke="#ffffff" stroke-width="5"/>
+    <path d="M226 40 L198 64 L206 78 M198 64 L184 56" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <circle cx="190" cy="70" r="6" fill="#ffc23a"/>
+  </g>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#2f8a5c" stroke-opacity="0.7" stroke-width="5"/>
+</svg>

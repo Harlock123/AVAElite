@@ -52,15 +52,34 @@ Cobra Mk III, Sidewinder, Viper, Mamba, Krait, Asp Mk II, Python, Thargoid, Cori
 | F8 | System data |
 | F9 | Equipment (when docked) |
 
-## Requirements
+## Download
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+Ready-to-run builds for Windows, macOS and Linux (x64 and ARM) are on the
+[releases page](https://github.com/Harlock123/AVAElite/releases): each tagged version, plus a `latest` pre-release of
+every push to `main`. Each download is one self-contained program: no .NET install needed.
 
-## Build & Run
+- **Windows**: unzip `AVAElite-win-x64.zip` (or `-win-arm64`, `-win-x86`) and run `AVAElite.exe`.
+- **macOS**: untar `AVAElite-osx-arm64.tar.gz` (Apple silicon) or `-osx-x64` (Intel) and open `AVAElite.app`. It isn't
+  signed with an Apple developer ID, so the first time macOS won't open it: choose **Done**, then open
+  **System Settings › Privacy & Security**, scroll down to the note about AVAElite and click **Open Anyway**. If macOS
+  says instead that the app "is damaged and can't be opened", clear the download mark once in Terminal, in the
+  folder the app is in, then open it:
+  ```bash
+  xattr -dr com.apple.quarantine AVAElite.app
+  ```
+- **Linux**: untar `AVAElite-linux-x64.tar.gz` (or `-linux-arm64`, `-linux-arm`) and run `./AVAElite`. To put it in
+  the app launcher with its icon, run `./AVAElite install-desktop` once (`uninstall-desktop` takes it out; after
+  moving the game, install again).
+
+`AVAElite --version` prints the version and exits.
+
+## Build from source
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (the game targets .NET 9, the tests .NET 10).
 
 ```bash
-cd AVAElite
-dotnet run
+dotnet run --project AVAElite
+dotnet test AVAElite.sln     # the packaging tests (desktop entry, icon, version)
 ```
 
 ## Project Structure
@@ -74,6 +93,11 @@ AVAElite/
   Rendering/   — 3D renderer with hidden line removal, HUD, scanner
   Screens/     — Title, flight (with combat and NPC AI), maps, market, status, equipment
   Views/       — Avalonia GameCanvas control
+  Desktop/     — Linux install-desktop entry
+  Assets/      — the app icon (AppIcon.svg and its rendered .ico/.png/.icns)
+packaging/     — macOS Info.plist, release install notes
+tests/         — packaging tests
+tools/         — CI's single-file check
 ```
 
 ## Credits
